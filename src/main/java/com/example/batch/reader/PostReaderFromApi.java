@@ -1,11 +1,15 @@
 package com.example.batch.reader;
 
+import java.time.Duration;
 import java.util.List;
 
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.item.ItemReader;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import reactor.util.retry.Retry;
 
 import com.example.batch.model.Post;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +49,9 @@ public class PostReaderFromApi implements ItemReader<Post> {
                     .retrieve()
                     .bodyToFlux(Post.class) // desserializa JSON → Post
                     .collectList()
+                    .retryWhen(Retry.backoff(3, Duration.ofSeconds(2))
+                            .filter(throwable -> throwable instanceof WebClientResponseException &&
+                                    ((WebClientResponseException) throwable).getStatusCode().is5xxServerError()))
                     .block(); // bloqueia até receber tudo
 
             log.info("✅ Recebidos {} posts da API (Página {})", posts != null ? posts.size() : 0, page);
