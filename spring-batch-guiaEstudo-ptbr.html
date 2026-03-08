@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Batch — Guia Completo pt-BR</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&family=Mulish:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0b0f14;
+  --bg2: #111820;
+  --bg3: #1a2332;
+  --card: #141c27;
+  --border: #1e2d40;
+  --border2: #253545;
+  --green: #4ade80;
+  --green2: #22c55e;
+  --cyan: #22d3ee;
+  --yellow: #fbbf24;
+  --orange: #fb923c;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --purple: #a78bfa;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+}
+
+body {
+  font-family: 'Mulish', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* HEADER */
+.hero {
+  padding: 3rem 2rem 2rem;
+  background: linear-gradient(135deg, #0b0f14 0%, #0d1829 50%, #0b0f14 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -10%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, #22d3ee08 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -30%; right: 5%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, #4ade8008 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.9rem;
+  background: #22d3ee15;
+  border: 1px solid #22d3ee30;
+  border-radius: 2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--cyan);
+  letter-spacing: 0.06em;
+  margin-bottom: 1.2rem;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.hero h1 .accent { color: var(--green); }
+.hero h1 .accent2 { color: var(--cyan); }
+
+.hero-sub {
+  margin-top: 0.8rem;
+  font-size: 1rem;
+  color: var(--text2);
+  max-width: 560px;
+}
+
+.progress-bar-wrap {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  max-width: 300px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.progress-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text3);
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: calc(100vh - 200px);
+}
+
+/* SIDEBAR */
+.nav {
+  padding: 1.5rem 0;
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.nav-section {
+  margin-bottom: 0.5rem;
+}
+
+.nav-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 0.4rem 1.5rem;
+  display: block;
+  margin-top: 0.8rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  font-size: 0.875rem;
+  color: var(--text2);
+  background: none;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  width: 100%;
+  text-align: left;
+  font-family: 'Mulish', sans-serif;
+}
+
+.nav-item:hover { background: var(--bg2); color: var(--text); }
+.nav-item.active {
+  background: #22d3ee10;
+  border-left-color: var(--cyan);
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.nav-item .check {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.55rem;
+  transition: all 0.2s;
+}
+
+.nav-item.done .check {
+  background: var(--green2);
+  border-color: var(--green2);
+  color: white;
+}
+
+.nav-item .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text3);
+  min-width: 16px;
+}
+
+/* MAIN */
+.content {
+  padding: 2rem 2.5rem;
+  overflow-y: auto;
+}
+
+.module {
+  display: none;
+  animation: slideIn 0.3s ease;
+}
+.module.active { display: block; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.module-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.module-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.7rem;
+  border-radius: 3px;
+  margin-bottom: 0.7rem;
+  display: inline-block;
+}
+
+.module-header h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+}
+
+.module-header p {
+  color: var(--text2);
+  font-size: 0.95rem;
+}
+
+/* CALLOUT BOXES */
+.callout {
+  padding: 1rem 1.3rem;
+  border-radius: 8px;
+  margin: 1.2rem 0;
+  font-size: 0.9rem;
+  border-left: 3px solid;
+}
+
+.callout-info { background: #22d3ee0d; border-color: var(--cyan); }
+.callout-warn { background: #fbbf240d; border-color: var(--yellow); }
+.callout-tip  { background: #4ade800d; border-color: var(--green); }
+.callout-key  { background: #a78bfa0d; border-color: var(--purple); }
+
+.callout-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.callout-info .callout-title { color: var(--cyan); }
+.callout-warn .callout-title { color: var(--yellow); }
+.callout-tip  .callout-title { color: var(--green); }
+.callout-key  .callout-title { color: var(--purple); }
+
+/* CODE BLOCKS */
+.code-block {
+  background: #080d13;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 1.2rem 0;
+  overflow: hidden;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-lang {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+.code-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text2);
+}
+
+.copy-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.copy-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+pre {
+  padding: 1.2rem;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+/* Syntax highlight */
+.kw  { color: #f472b6; }
+.cls { color: #22d3ee; }
+.ann { color: #fbbf24; }
+.str { color: #4ade80; }
+.com { color: #4b5563; font-style: italic; }
+.num { color: #fb923c; }
+.met { color: #a78bfa; }
+.typ { color: #60a5fa; }
+.var { color: #e2e8f0; }
+
+/* CONCEPT CARDS */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+
+.concept-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.concept-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.concept-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.concept-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+.concept-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+.concept-desc { font-size: 0.82rem; color: var(--text2); line-height: 1.5; }
+
+/* FLOW DIAGRAM */
+.flow-diagram {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 1.2rem 0;
+}
+
+.flow-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 1.2rem;
+}
+
+.flow-nodes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.flow-node {
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+
+.flow-arrow { color: var(--text3); font-size: 1.2rem; flex-shrink: 0; }
+
+.flow-sub {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text2);
+  align-items: center;
+}
+
+/* QUIZ */
+.quiz-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.quiz-question {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.quiz-opt {
+  padding: 0.7rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 0.88rem;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  font-family: 'Mulish', sans-serif;
+}
+
+.quiz-opt:hover:not(.disabled) { border-color: var(--cyan); color: var(--cyan); }
+.quiz-opt.correct { background: #4ade8020; border-color: var(--green); color: var(--green); }
+.quiz-opt.wrong   { background: #f8717120; border-color: var(--red);   color: var(--red); }
+.quiz-opt.disabled { cursor: default; }
+
+.quiz-feedback {
+  margin-top: 0.8rem;
+  font-size: 0.88rem;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  display: none;
+}
+
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok  { background: #4ade8015; color: var(--green); }
+.quiz-feedback.err { background: #f8717115; color: var(--red); }
+
+/* SECTION HEADINGS */
+h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 1.8rem 0 0.7rem;
+  color: var(--text);
+}
+
+h3:first-child { margin-top: 0; }
+
+p { margin-bottom: 0.8rem; color: var(--text2); font-size: 0.93rem; }
+p strong { color: var(--text); }
+
+ul, ol { padding-left: 1.3rem; margin-bottom: 0.8rem; }
+li { color: var(--text2); font-size: 0.9rem; margin-bottom: 0.3rem; }
+li strong { color: var(--text); }
+
+/* TABLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2rem 0;
+  font-size: 0.88rem;
+}
+
+th {
+  background: var(--bg3);
+  padding: 0.6rem 1rem;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg2); }
+
+/* NAV BUTTONS */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.btn {
+  padding: 0.65rem 1.4rem;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Mulish', sans-serif;
+  border: none;
+}
+
+.btn-ghost {
+  background: var(--bg3);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+
+.btn-primary {
+  background: linear-gradient(135deg, #22d3ee, #4ade80);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.btn-mark {
+  background: #4ade8015;
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+
+.btn-mark:hover { background: #4ade8025; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* RESPONSIVE */
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  .nav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .content { padding: 1.5rem 1rem; }
+  .concept-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">☕ Spring Batch · Guia Completo</div>
+    <h1><span class="accent">Spring</span> <span class="accent2">Batch</span><br>do Zero ao Avançado</h1>
+    <p class="hero-sub">Conceitos, arquitetura, exemplos de código e estratégias para ensinar — tudo em português pt-BR.</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-text" id="progressText">0 / 7 módulos</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="nav" id="navMenu"></nav>
+  <main class="content" id="mainContent"></main>
+</div>
+
+<script>
+const modules = [
+  {
+    id: "intro",
+    num: "01",
+    label: "Fundamentos",
+    title: "O que é Spring Batch?",
+    tag: "Conceito",
+    tagColor: "#22d3ee",
+    desc: "Entenda o problema que o Spring Batch resolve e quando usar.",
+    content: `
+      <h3>Por que processamento em batch existe?</h3>
+      <p>Imagine que você precisa processar <strong>5 milhões de registros de clientes</strong> toda madrugada — calcular faturas, enviar e-mails, importar extratos bancários. Fazer isso em uma API REST normal seria desastroso: timeout, memória estourada, sem retomada em caso de falha.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">💡 Definição</div>
+        <strong>Spring Batch</strong> é um framework open-source do ecossistema Spring para processar grandes volumes de dados de forma <strong>robusta, escalável e tolerante a falhas</strong>. Faz parte do Spring Framework e se integra nativamente com Spring Boot.
+      </div>
+
+      <h3>Casos de uso reais</h3>
+      <div class="concept-grid">
+        <div class="concept-card" style="--cc:#22d3ee">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--cyan)"></div>
+          <div class="concept-icon">🏦</div>
+          <div class="concept-name">Financeiro</div>
+          <div class="concept-desc">Processamento de extratos, fechamento de caixa, cálculo de juros em lote</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--green)"></div>
+          <div class="concept-icon">📊</div>
+          <div class="concept-name">ETL / Data</div>
+          <div class="concept-desc">Migração entre bancos, transformação de dados, carga em data warehouses</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--yellow)"></div>
+          <div class="concept-icon">📧</div>
+          <div class="concept-name">Notificações</div>
+          <div class="concept-desc">Disparo de e-mails/SMS em massa, relatórios periódicos para clientes</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--purple)"></div>
+          <div class="concept-icon">🔄</div>
+          <div class="concept-name">Integração</div>
+          <div class="concept-desc">Leitura de arquivos CSV/XML de parceiros, sincronização de sistemas legados</div>
+        </div>
+      </div>
+
+      <h3>Spring Batch vs. outras abordagens</h3>
+      <table>
+        <tr><th>Abordagem</th><th>Problema</th><th>Spring Batch resolve?</th></tr>
+        <tr><td>Loop simples em Java</td><td>Sem retry, sem restart, sem monitoramento</td><td style="color:var(--green)">✓ Sim</td></tr>
+        <tr><td>Script SQL</td><td>Sem lógica complexa, difícil de manter</td><td style="color:var(--green)">✓ Sim</td></tr>
+        <tr><td>Quartz + código manual</td><td>Boilerplate enorme, sem estado de execução</td><td style="color:var(--green)">✓ Sim</td></tr>
+        <tr><td>Spring Batch</td><td>—</td><td style="color:var(--cyan)">★ Solução completa</td></tr>
+      </table>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">✅ Para ensinar</div>
+        Comece sempre com um <strong>problema real do dia a dia</strong> da turma. Pergunte: "Vocês já viram um processo que rodava toda madrugada e falhava sem aviso?" — isso cria conexão imediata com o conteúdo.
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-question">🧠 Qual é a principal vantagem do Spring Batch sobre um loop Java simples?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false)">A) É mais rápido em todos os cenários</button>
+          <button class="quiz-opt" onclick="answer(this, true)">B) Oferece tolerância a falhas, restart e monitoramento nativo</button>
+          <button class="quiz-opt" onclick="answer(this, false)">C) Substitui completamente o banco de dados</button>
+          <button class="quiz-opt" onclick="answer(this, false)">D) Só funciona com arquivos CSV</button>
+        </div>
+        <div class="quiz-feedback ok">✓ Correto! Spring Batch gerencia estado, permite reiniciar do ponto de falha e registra métricas de execução automaticamente.</div>
+        <div class="quiz-feedback err">✗ Não exatamente. A grande vantagem é a robustez: gerenciamento de estado, retry automático e possibilidade de reiniciar jobs do ponto onde pararam.</div>
+      </div>
+    `
+  },
+  {
+    id: "arquitetura",
+    num: "02",
+    label: "Arquitetura",
+    title: "Arquitetura e Componentes",
+    tag: "Core",
+    tagColor: "#a78bfa",
+    desc: "Job, Step, Reader, Processor, Writer — os blocos fundamentais.",
+    content: `
+      <h3>A hierarquia do Spring Batch</h3>
+      <p>Tudo no Spring Batch se organiza em uma hierarquia clara. Entender essa estrutura é a base de tudo:</p>
+
+      <div class="flow-diagram">
+        <div class="flow-title">Hierarquia de Execução</div>
+        <div class="flow-nodes">
+          <div class="flow-node" style="background:#22d3ee20;color:var(--cyan);border:1px solid #22d3ee40">Job</div>
+          <div class="flow-arrow">▶</div>
+          <div class="flow-node" style="background:#a78bfa20;color:var(--purple);border:1px solid #a78bfa40">Step 1</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="background:#a78bfa20;color:var(--purple);border:1px solid #a78bfa40">Step 2</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="background:#a78bfa20;color:var(--purple);border:1px solid #a78bfa40">Step N</div>
+        </div>
+        <div class="flow-sub">
+          Dentro de cada Step orientado a chunk:
+          <div class="flow-node" style="background:#4ade8020;color:var(--green);border:1px solid #4ade8040;font-size:0.75rem">ItemReader</div>
+          <div class="flow-arrow" style="font-size:0.9rem">→</div>
+          <div class="flow-node" style="background:#fbbf2420;color:var(--yellow);border:1px solid #fbbf2440;font-size:0.75rem">ItemProcessor</div>
+          <div class="flow-arrow" style="font-size:0.9rem">→</div>
+          <div class="flow-node" style="background:#fb923c20;color:var(--orange);border:1px solid #fb923c40;font-size:0.75rem">ItemWriter</div>
+        </div>
+      </div>
+
+      <h3>Componentes explicados</h3>
+
+      <div class="concept-grid">
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--cyan)"></div>
+          <div class="concept-icon">🏭</div>
+          <div class="concept-name" style="color:var(--cyan)">Job</div>
+          <div class="concept-desc">A unidade principal. Representa um processo completo. Ex: "ProcessarFaturasJob". Contém um ou mais Steps.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--purple)"></div>
+          <div class="concept-icon">🔧</div>
+          <div class="concept-name" style="color:var(--purple)">Step</div>
+          <div class="concept-desc">Uma fase do Job. Pode ser chunk-oriented (ler/processar/escrever) ou Tasklet (executar código livre).</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--green)"></div>
+          <div class="concept-icon">📖</div>
+          <div class="concept-name" style="color:var(--green)">ItemReader</div>
+          <div class="concept-desc">Lê dados de uma fonte: arquivo CSV, banco de dados, XML, API, etc. Retorna um item por vez.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--yellow)"></div>
+          <div class="concept-icon">⚙️</div>
+          <div class="concept-name" style="color:var(--yellow)">ItemProcessor</div>
+          <div class="concept-desc">Transforma ou valida cada item. Pode filtrar itens retornando null. Opcional no Step.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange)"></div>
+          <div class="concept-icon">💾</div>
+          <div class="concept-name" style="color:var(--orange)">ItemWriter</div>
+          <div class="concept-desc">Escreve um chunk (lote) de itens de uma vez. Mais eficiente que escrever item por item.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--blue)"></div>
+          <div class="concept-icon">📦</div>
+          <div class="concept-name" style="color:var(--blue)">Chunk</div>
+          <div class="concept-desc">Quantos itens são lidos antes de fazer o commit. Ex: chunk-size=100 → commit a cada 100 itens.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚡ Conceito-chave: Chunk Processing</div>
+        O Spring Batch lê N itens (chunk-size), processa cada um, e escreve todos de uma vez em uma transação. Se algo falhar no chunk, apenas aquele chunk é revertido — não o Job inteiro. Isso é fundamental para entender a tolerância a falhas.
+      </div>
+
+      <h3>JobRepository e JobLauncher</h3>
+      <p>Dois componentes de infraestrutura que o Spring Batch gerencia automaticamente:</p>
+      <ul>
+        <li><strong>JobRepository:</strong> Persiste todas as execuções (JobInstance, JobExecution, StepExecution) em um banco de dados. Permite restart e monitoramento.</li>
+        <li><strong>JobLauncher:</strong> Responsável por iniciar um Job. Recebe o Job e os parâmetros de execução (JobParameters).</li>
+      </ul>
+
+      <div class="quiz-box">
+        <div class="quiz-question">🧠 O que acontece quando o chunk-size é definido como 50?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false)">A) Só 50 itens são processados no Job inteiro</button>
+          <button class="quiz-opt" onclick="answer(this, true)">B) A cada 50 itens lidos e processados, o Writer os escreve e faz commit da transação</button>
+          <button class="quiz-opt" onclick="answer(this, false)">C) O Job para após 50 erros</button>
+          <button class="quiz-opt" onclick="answer(this, false)">D) Cria 50 threads paralelas</button>
+        </div>
+        <div class="quiz-feedback ok">✓ Exato! Chunk de 50 significa: lê 50, processa 50, escreve 50 em uma transação, commit. Depois repete com os próximos 50.</div>
+        <div class="quiz-feedback err">✗ Não. Chunk-size define quantos itens formam um "lote" de transação — lê N, processa N, escreve N, commit. O ciclo se repete até acabar os dados.</div>
+      </div>
+    `
+  },
+  {
+    id: "config",
+    num: "03",
+    label: "Configuração",
+    title: "Setup e Configuração",
+    tag: "Prático",
+    tagColor: "#4ade80",
+    desc: "pom.xml, application.yml e estrutura do projeto Spring Boot.",
+    content: `
+      <h3>Dependências Maven</h3>
+      <p>Num projeto Spring Boot, adicione ao <code>pom.xml</code>:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">XML</span>
+          <span class="code-title">pom.xml</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="com">&lt;!-- Spring Batch --&gt;</span>
+<span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">org.springframework.boot</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">spring-boot-starter-batch</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span>
+
+<span class="com">&lt;!-- Banco de dados (H2 para dev, PostgreSQL para prod) --&gt;</span>
+<span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">com.h2database</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">h2</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">scope</span><span class="var">&gt;</span><span class="str">runtime</span><span class="var">&lt;/</span><span class="cls">scope</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span>
+
+<span class="com">&lt;!-- JPA (opcional, para leitura/escrita em BD) --&gt;</span>
+<span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">org.springframework.boot</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">spring-boot-starter-data-jpa</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span></pre>
+      </div>
+
+      <h3>application.yml</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">YAML</span>
+          <span class="code-title">application.yml</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="cls">spring</span><span class="var">:</span>
+  <span class="cls">batch</span><span class="var">:</span>
+    <span class="cls">job</span><span class="var">:</span>
+      <span class="com"># Não rodar jobs automaticamente ao iniciar a app</span>
+      <span class="cls">enabled</span><span class="var">:</span> <span class="kw">false</span>
+    <span class="cls">jdbc</span><span class="var">:</span>
+      <span class="com"># Cria as tabelas do Spring Batch automaticamente</span>
+      <span class="cls">initialize-schema</span><span class="var">:</span> <span class="str">always</span>
+
+  <span class="cls">datasource</span><span class="var">:</span>
+    <span class="cls">url</span><span class="var">:</span> <span class="str">jdbc:h2:mem:batchdb</span>
+    <span class="cls">driver-class-name</span><span class="var">:</span> <span class="str">org.h2.Driver</span>
+
+  <span class="cls">h2</span><span class="var">:</span>
+    <span class="cls">console</span><span class="var">:</span>
+      <span class="cls">enabled</span><span class="var">:</span> <span class="kw">true</span>  <span class="com"># Console H2 em /h2-console</span></pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Atenção — Spring Batch 5.x</div>
+        No <strong>Spring Boot 3.x + Spring Batch 5</strong>, a anotação <code>@EnableBatchProcessing</code> foi removida/modificada. O Spring Boot auto-configura tudo. Não adicione <code>@EnableBatchProcessing</code> em projetos Spring Boot 3+ — pode causar conflitos!
+      </div>
+
+      <h3>Estrutura de pacotes recomendada</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">TREE</span>
+          <span class="code-title">Estrutura do Projeto</span>
+        </div>
+        <pre><span class="cls">src/main/java/com/empresa/batch/</span>
+<span class="var">├──</span> <span class="ann">config/</span>
+<span class="var">│   ├──</span> <span class="cls">ProcessarClientesJobConfig.java</span>    <span class="com">// Definição do Job</span>
+<span class="var">│   └──</span> <span class="cls">BatchDataSourceConfig.java</span>         <span class="com">// Config de datasource</span>
+<span class="var">├──</span> <span class="ann">reader/</span>
+<span class="var">│   └──</span> <span class="cls">ClienteCsvReader.java</span>
+<span class="var">├──</span> <span class="ann">processor/</span>
+<span class="var">│   └──</span> <span class="cls">ClienteProcessor.java</span>
+<span class="var">├──</span> <span class="ann">writer/</span>
+<span class="var">│   └──</span> <span class="cls">ClienteWriter.java</span>
+<span class="var">├──</span> <span class="ann">model/</span>
+<span class="var">│   └──</span> <span class="cls">Cliente.java</span>
+<span class="var">└──</span> <span class="cls">BatchApplication.java</span></pre>
+      </div>
+    `
+  },
+  {
+    id: "primeiro",
+    num: "04",
+    label: "Primeiro Job",
+    title: "Seu Primeiro Job Completo",
+    tag: "Exemplo",
+    tagColor: "#fbbf24",
+    desc: "Leitura de CSV → Processamento → Gravação no banco. Do zero.",
+    content: `
+      <h3>O cenário</h3>
+      <p>Vamos criar um Job que <strong>lê um arquivo CSV de clientes</strong>, valida os dados, e grava no banco de dados. Esse é o padrão mais comum na prática.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📄 Arquivo de entrada</div>
+        <code>clientes.csv</code> com colunas: <code>id, nome, email, saldo</code>
+      </div>
+
+      <h3>1. O Model</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">Cliente.java</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Entity</span>
+<span class="ann">@Data</span>                              <span class="com">// Lombok</span>
+<span class="ann">@NoArgsConstructor</span>
+<span class="ann">@AllArgsConstructor</span>
+<span class="kw">public class</span> <span class="cls">Cliente</span> {
+
+    <span class="ann">@Id</span>
+    <span class="kw">private</span> <span class="typ">Long</span> <span class="var">id</span>;
+
+    <span class="kw">private</span> <span class="typ">String</span> <span class="var">nome</span>;
+    <span class="kw">private</span> <span class="typ">String</span> <span class="var">email</span>;
+    <span class="kw">private</span> <span class="typ">BigDecimal</span> <span class="var">saldo</span>;
+    <span class="kw">private</span> <span class="typ">String</span> <span class="var">status</span>;          <span class="com">// Campo calculado pelo Processor</span>
+}</pre>
+      </div>
+
+      <h3>2. O ItemReader (CSV)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">ClienteJobConfig.java — Reader</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Bean</span>
+<span class="kw">public</span> <span class="cls">FlatFileItemReader</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span> <span class="met">clienteReader</span>() {
+    <span class="kw">return new</span> <span class="cls">FlatFileItemReaderBuilder</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span>()
+        .<span class="met">name</span>(<span class="str">"clienteReader"</span>)
+        .<span class="met">resource</span>(<span class="kw">new</span> <span class="cls">ClassPathResource</span>(<span class="str">"clientes.csv"</span>))
+        .<span class="met">delimited</span>()                      <span class="com">// separado por vírgula</span>
+        .<span class="met">names</span>(<span class="str">"id"</span>, <span class="str">"nome"</span>, <span class="str">"email"</span>, <span class="str">"saldo"</span>)
+        .<span class="met">linesToSkip</span>(<span class="num">1</span>)                   <span class="com">// pula o cabeçalho</span>
+        .<span class="met">targetType</span>(<span class="cls">Cliente</span>.<span class="kw">class</span>)
+        .<span class="met">build</span>();
+}</pre>
+      </div>
+
+      <h3>3. O ItemProcessor (regra de negócio)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">ClienteProcessor.java</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">ClienteProcessor</span>
+    <span class="kw">implements</span> <span class="cls">ItemProcessor</span><span class="var">&lt;</span><span class="cls">Cliente</span>, <span class="cls">Cliente</span><span class="var">&gt;</span> {
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">Cliente</span> <span class="met">process</span>(<span class="cls">Cliente</span> <span class="var">cliente</span>) {
+
+        <span class="com">// Filtra clientes inválidos (retornar null = ignorar item)</span>
+        <span class="kw">if</span> (<span class="var">cliente</span>.<span class="met">getEmail</span>() == <span class="kw">null</span> || !<span class="var">cliente</span>.<span class="met">getEmail</span>().<span class="met">contains</span>(<span class="str">"@"</span>)) {
+            <span class="kw">return null</span>;
+        }
+
+        <span class="com">// Aplica regra de negócio: define status baseado no saldo</span>
+        <span class="typ">String</span> <span class="var">status</span> = <span class="var">cliente</span>.<span class="met">getSaldo</span>().<span class="met">compareTo</span>(<span class="cls">BigDecimal</span>.<span class="cls">ZERO</span>) >= <span class="num">0</span>
+            ? <span class="str">"ATIVO"</span>
+            : <span class="str">"INADIMPLENTE"</span>;
+
+        <span class="var">cliente</span>.<span class="met">setStatus</span>(<span class="var">status</span>);
+        <span class="kw">return</span> <span class="var">cliente</span>;
+    }
+}</pre>
+      </div>
+
+      <h3>4. O ItemWriter (banco de dados)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">ClienteJobConfig.java — Writer</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Bean</span>
+<span class="kw">public</span> <span class="cls">JpaItemWriter</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span> <span class="met">clienteWriter</span>(<span class="cls">EntityManagerFactory</span> <span class="var">emf</span>) {
+    <span class="kw">return new</span> <span class="cls">JpaItemWriterBuilder</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span>()
+        .<span class="met">entityManagerFactory</span>(<span class="var">emf</span>)
+        .<span class="met">build</span>();
+}
+
+<span class="com">// Alternativa com JDBC (mais performático para grandes volumes):</span>
+<span class="ann">@Bean</span>
+<span class="kw">public</span> <span class="cls">JdbcBatchItemWriter</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span> <span class="met">clienteWriterJdbc</span>(<span class="cls">DataSource</span> <span class="var">ds</span>) {
+    <span class="kw">return new</span> <span class="cls">JdbcBatchItemWriterBuilder</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span>()
+        .<span class="met">sql</span>(<span class="str">"INSERT INTO cliente VALUES (:id, :nome, :email, :saldo, :status)"</span>)
+        .<span class="met">dataSource</span>(<span class="var">ds</span>)
+        .<span class="met">beanMapped</span>()
+        .<span class="met">build</span>();
+}</pre>
+      </div>
+
+      <h3>5. Montando o Job</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">ClienteJobConfig.java — Job + Step</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Configuration</span>
+<span class="kw">public class</span> <span class="cls">ClienteJobConfig</span> {
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">Step</span> <span class="met">processarClientesStep</span>(
+            <span class="cls">JobRepository</span> <span class="var">repo</span>,
+            <span class="cls">PlatformTransactionManager</span> <span class="var">txm</span>,
+            <span class="cls">FlatFileItemReader</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span> <span class="var">reader</span>,
+            <span class="cls">ClienteProcessor</span> <span class="var">processor</span>,
+            <span class="cls">JpaItemWriter</span><span class="var">&lt;</span><span class="cls">Cliente</span><span class="var">&gt;</span> <span class="var">writer</span>) {
+
+        <span class="kw">return new</span> <span class="cls">StepBuilder</span>(<span class="str">"processarClientesStep"</span>, <span class="var">repo</span>)
+            .<span class="var">&lt;</span><span class="cls">Cliente</span>, <span class="cls">Cliente</span><span class="var">&gt;</span><span class="met">chunk</span>(<span class="num">100</span>, <span class="var">txm</span>)  <span class="com">// chunk de 100</span>
+            .<span class="met">reader</span>(<span class="var">reader</span>)
+            .<span class="met">processor</span>(<span class="var">processor</span>)
+            .<span class="met">writer</span>(<span class="var">writer</span>)
+            .<span class="met">build</span>();
+    }
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">Job</span> <span class="met">importarClientesJob</span>(
+            <span class="cls">JobRepository</span> <span class="var">repo</span>,
+            <span class="cls">Step</span> <span class="var">processarClientesStep</span>) {
+
+        <span class="kw">return new</span> <span class="cls">JobBuilder</span>(<span class="str">"importarClientesJob"</span>, <span class="var">repo</span>)
+            .<span class="met">start</span>(<span class="var">processarClientesStep</span>)
+            .<span class="met">build</span>();
+    }
+}</pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">✅ Dica de ensino</div>
+        Mostre primeiro o fluxo no quadro: CSV → Reader → Processor → Writer → BD. Depois revele o código. Alunos entendem melhor quando veem o "porquê" antes do "como".
+      </div>
+    `
+  },
+  {
+    id: "avancado",
+    num: "05",
+    label: "Avançado",
+    title: "Recursos Avançados",
+    tag: "Avançado",
+    tagColor: "#f87171",
+    desc: "Retry, Skip, Partitioning, Listeners e Steps condicionais.",
+    content: `
+      <h3>Tolerância a Falhas: Skip e Retry</h3>
+      <p>O Spring Batch permite configurar <strong>quantas falhas são toleradas</strong> antes de abortar um Job:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">Step com Skip e Retry</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="kw">return new</span> <span class="cls">StepBuilder</span>(<span class="str">"stepComFalhas"</span>, <span class="var">repo</span>)
+    .<span class="var">&lt;</span><span class="cls">Cliente</span>, <span class="cls">Cliente</span><span class="var">&gt;</span><span class="met">chunk</span>(<span class="num">100</span>, <span class="var">txm</span>)
+    .<span class="met">reader</span>(<span class="var">reader</span>)
+    .<span class="met">processor</span>(<span class="var">processor</span>)
+    .<span class="met">writer</span>(<span class="var">writer</span>)
+
+    <span class="com">// SKIP: ignora esse tipo de exceção (máx 10 vezes)</span>
+    .<span class="met">faultTolerant</span>()
+    .<span class="met">skip</span>(<span class="cls">ValidationException</span>.<span class="kw">class</span>)
+    .<span class="met">skipLimit</span>(<span class="num">10</span>)
+
+    <span class="com">// RETRY: tenta novamente em falha de rede (máx 3 vezes)</span>
+    .<span class="met">retry</span>(<span class="cls">TransientDataAccessException</span>.<span class="kw">class</span>)
+    .<span class="met">retryLimit</span>(<span class="num">3</span>)
+
+    .<span class="met">build</span>();</pre>
+      </div>
+
+      <h3>Job Listeners</h3>
+      <p>Listeners permitem executar código antes/depois de Jobs e Steps:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">JobNotificationListener.java</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">JobNotificationListener</span>
+    <span class="kw">implements</span> <span class="cls">JobExecutionListener</span> {
+
+    <span class="ann">@Override</span>
+    <span class="kw">public void</span> <span class="met">beforeJob</span>(<span class="cls">JobExecution</span> <span class="var">je</span>) {
+        <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"🚀 Iniciando Job: {}"</span>, <span class="var">je</span>.<span class="met">getJobInstance</span>().<span class="met">getJobName</span>());
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public void</span> <span class="met">afterJob</span>(<span class="cls">JobExecution</span> <span class="var">je</span>) {
+        <span class="kw">if</span> (<span class="var">je</span>.<span class="met">getStatus</span>() == <span class="cls">BatchStatus</span>.<span class="ann">COMPLETED</span>) {
+            <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"✅ Job concluído! Itens: {}"</span>,
+                <span class="var">je</span>.<span class="met">getStepExecutions</span>().<span class="met">stream</span>()
+                  .<span class="met">mapToLong</span>(<span class="cls">StepExecution</span>::<span class="met">getWriteCount</span>)
+                  .<span class="met">sum</span>());
+        } <span class="kw">else</span> {
+            <span class="cls">log</span>.<span class="met">error</span>(<span class="str">"❌ Job falhou: {}"</span>, <span class="var">je</span>.<span class="met">getStatus</span>());
+            <span class="com">// Enviar alerta, e-mail, etc.</span>
+        }
+    }
+}</pre>
+      </div>
+
+      <h3>Steps Condicionais (Flow)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">Job com fluxo condicional</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Bean</span>
+<span class="kw">public</span> <span class="cls">Job</span> <span class="met">jobCondicional</span>(<span class="cls">JobRepository</span> <span class="var">repo</span>) {
+    <span class="kw">return new</span> <span class="cls">JobBuilder</span>(<span class="str">"jobCondicional"</span>, <span class="var">repo</span>)
+        .<span class="met">start</span>(<span class="var">validarDadosStep</span>)
+            .<span class="met">on</span>(<span class="str">"FAILED"</span>).<span class="met">to</span>(<span class="var">notificarErroStep</span>)
+        .<span class="met">from</span>(<span class="var">validarDadosStep</span>)
+            .<span class="met">on</span>(<span class="str">"COMPLETED"</span>).<span class="met">to</span>(<span class="var">processarStep</span>)
+        .<span class="met">end</span>()
+        .<span class="met">build</span>();
+}</pre>
+      </div>
+
+      <h3>Partitioning (paralelismo)</h3>
+      <p>Para processar <strong>milhões de registros em paralelo</strong>, divida o trabalho em partições:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">Particionamento por range de IDs</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Bean</span>
+<span class="kw">public</span> <span class="cls">Step</span> <span class="met">masterStep</span>(<span class="cls">JobRepository</span> <span class="var">repo</span>) {
+    <span class="kw">return new</span> <span class="cls">StepBuilder</span>(<span class="str">"masterStep"</span>, <span class="var">repo</span>)
+        .<span class="met">partitioner</span>(<span class="str">"workerStep"</span>, <span class="kw">new</span> <span class="cls">RangePartitioner</span>(<span class="num">1</span>, <span class="num">1000000</span>))
+        .<span class="met">step</span>(<span class="var">workerStep</span>)
+        .<span class="met">gridSize</span>(<span class="num">10</span>)         <span class="com">// 10 threads processando em paralelo</span>
+        .<span class="met">taskExecutor</span>(<span class="kw">new</span> <span class="cls">SimpleAsyncTaskExecutor</span>())
+        .<span class="met">build</span>();
+}</pre>
+      </div>
+
+      <div class="callout callout-key">
+        <div class="callout-title">🎓 Para ensinar</div>
+        Explique tolerância a falhas com uma analogia: é como uma esteira industrial — se uma peça está defeituosa (skip), a esteira continua; se a máquina trava (retry), tenta de novo; só para se travar muitas vezes seguidas (skipLimit/retryLimit).
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-question">🧠 Qual a diferença entre skip e retry no Spring Batch?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false)">A) São a mesma coisa, só mudam o nome</button>
+          <button class="quiz-opt" onclick="answer(this, true)">B) Skip ignora o item com erro e continua; Retry tenta reprocessar o mesmo item novamente</button>
+          <button class="quiz-opt" onclick="answer(this, false)">C) Skip para o Job; Retry reinicia do zero</button>
+          <button class="quiz-opt" onclick="answer(this, false)">D) Retry ignora o erro; Skip tenta novamente</button>
+        </div>
+        <div class="quiz-feedback ok">✓ Perfeito! Skip = "pula esse item problemático e segue em frente". Retry = "tenta processar esse mesmo item de novo (útil para falhas transitórias de rede/BD)".</div>
+        <div class="quiz-feedback err">✗ Atenção: Skip ignora o item defeituoso e continua o processamento. Retry tenta o mesmo item novamente, útil para erros transitórios como timeout de banco.</div>
+      </div>
+    `
+  },
+  {
+    id: "monitoramento",
+    num: "06",
+    label: "Monitoramento",
+    title: "Monitoramento e Debug",
+    tag: "Operação",
+    tagColor: "#22d3ee",
+    desc: "Tabelas de metadados, logs, Spring Batch Admin e boas práticas.",
+    content: `
+      <h3>Tabelas de Metadados do Spring Batch</h3>
+      <p>O Spring Batch cria automaticamente tabelas no banco para registrar toda a história de execuções:</p>
+
+      <table>
+        <tr><th>Tabela</th><th>O que armazena</th></tr>
+        <tr><td><code>BATCH_JOB_INSTANCE</code></td><td>Cada instância única de um Job (Job + parâmetros)</td></tr>
+        <tr><td><code>BATCH_JOB_EXECUTION</code></td><td>Cada execução de uma instância (status, início, fim)</td></tr>
+        <tr><td><code>BATCH_JOB_EXECUTION_PARAMS</code></td><td>Parâmetros usados em cada execução</td></tr>
+        <tr><td><code>BATCH_STEP_EXECUTION</code></td><td>Detalhes de cada Step: lidos, processados, escritos, erros</td></tr>
+        <tr><td><code>BATCH_JOB_EXECUTION_CONTEXT</code></td><td>Estado do Job para restart (serializado)</td></tr>
+        <tr><td><code>BATCH_STEP_EXECUTION_CONTEXT</code></td><td>Estado do Step para restart (serializado)</td></tr>
+      </table>
+
+      <h3>Consultando execuções programaticamente</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">Consultando métricas de execução</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Autowired</span>
+<span class="kw">private</span> <span class="cls">JobExplorer</span> <span class="var">jobExplorer</span>;
+
+<span class="kw">public void</span> <span class="met">verificarUltimaExecucao</span>() {
+    <span class="cls">List</span><span class="var">&lt;</span><span class="cls">JobInstance</span><span class="var">&gt;</span> <span class="var">instances</span> =
+        <span class="var">jobExplorer</span>.<span class="met">getJobInstances</span>(<span class="str">"importarClientesJob"</span>, <span class="num">0</span>, <span class="num">1</span>);
+
+    <span class="var">instances</span>.<span class="met">forEach</span>(<span class="var">inst</span> -> {
+        <span class="cls">List</span><span class="var">&lt;</span><span class="cls">JobExecution</span><span class="var">&gt;</span> <span class="var">execs</span> =
+            <span class="var">jobExplorer</span>.<span class="met">getJobExecutions</span>(<span class="var">inst</span>);
+
+        <span class="var">execs</span>.<span class="met">forEach</span>(<span class="var">exec</span> -> {
+            <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"Status: {} | Início: {} | Fim: {}"</span>,
+                <span class="var">exec</span>.<span class="met">getStatus</span>(),
+                <span class="var">exec</span>.<span class="met">getStartTime</span>(),
+                <span class="var">exec</span>.<span class="met">getEndTime</span>());
+
+            <span class="var">exec</span>.<span class="met">getStepExecutions</span>().<span class="met">forEach</span>(<span class="var">step</span> ->
+                <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"  Step {}: lidos={}, escritos={}, pulados={}"</span>,
+                    <span class="var">step</span>.<span class="met">getStepName</span>(),
+                    <span class="var">step</span>.<span class="met">getReadCount</span>(),
+                    <span class="var">step</span>.<span class="met">getWriteCount</span>(),
+                    <span class="var">step</span>.<span class="met">getSkipCount</span>()));
+        });
+    });
+}</pre>
+      </div>
+
+      <h3>Disparando Jobs via REST (Spring Boot)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">BatchController.java</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@RestController</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/batch"</span>)
+<span class="kw">public class</span> <span class="cls">BatchController</span> {
+
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">JobLauncher</span> <span class="var">jobLauncher</span>;
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">Job</span> <span class="var">importarClientesJob</span>;
+
+    <span class="ann">@PostMapping</span>(<span class="str">"/executar"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span><span class="var">&lt;</span><span class="cls">String</span><span class="var">&gt;</span> <span class="met">executar</span>(
+            <span class="ann">@RequestParam</span> <span class="typ">String</span> <span class="var">arquivo</span>) <span class="kw">throws</span> <span class="cls">Exception</span> {
+
+        <span class="cls">JobParameters</span> <span class="var">params</span> = <span class="kw">new</span> <span class="cls">JobParametersBuilder</span>()
+            .<span class="met">addString</span>(<span class="str">"arquivo"</span>, <span class="var">arquivo</span>)
+            .<span class="met">addLong</span>(<span class="str">"timestamp"</span>, <span class="cls">System</span>.<span class="met">currentTimeMillis</span>()) <span class="com">// garante execução única</span>
+            .<span class="met">toJobParameters</span>();
+
+        <span class="cls">JobExecution</span> <span class="var">exec</span> = <span class="var">jobLauncher</span>.<span class="met">run</span>(<span class="var">importarClientesJob</span>, <span class="var">params</span>);
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="met">ok</span>(<span class="str">"Job iniciado: "</span> + <span class="var">exec</span>.<span class="met">getId</span>());
+    }
+}</pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ JobParameters e idempotência</div>
+        O Spring Batch <strong>não permite re-executar um Job com os mesmos parâmetros</strong> se ele já completou. Adicione um timestamp ou UUID nos parâmetros para garantir que cada execução seja única. É uma das confusões mais comuns de iniciantes!
+      </div>
+    `
+  },
+  {
+    id: "ensinar",
+    num: "07",
+    label: "Plano de Ensino",
+    title: "Como Ensinar Spring Batch",
+    tag: "Didática",
+    tagColor: "#4ade80",
+    desc: "Roteiro de aulas, exercícios práticos e dicas pedagógicas.",
+    content: `
+      <h3>Roteiro Sugerido de Aulas (12h)</h3>
+
+      <table>
+        <tr><th>Aula</th><th>Tema</th><th>Duração</th><th>Entregável</th></tr>
+        <tr><td>1</td><td>O problema do batch + arquitetura visual</td><td>1h30</td><td>Diagrama feito pelos alunos</td></tr>
+        <tr><td>2</td><td>Setup Spring Boot + primeiro Job (CSV → BD)</td><td>2h</td><td>Job funcionando localmente</td></tr>
+        <tr><td>3</td><td>Processor, filtros e regras de negócio</td><td>1h30</td><td>Processor com 3 regras</td></tr>
+        <tr><td>4</td><td>Tolerância a falhas: skip, retry, listeners</td><td>2h</td><td>Job tolerante a erros</td></tr>
+        <tr><td>5</td><td>Monitoramento + disparo via REST</td><td>1h30</td><td>Endpoint REST funcional</td></tr>
+        <tr><td>6</td><td>Projeto final: sistema de importação real</td><td>3h</td><td>Projeto completo</td></tr>
+      </table>
+
+      <h3>Exercícios Práticos Progressivos</h3>
+
+      <div class="concept-grid">
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--green)"></div>
+          <div class="concept-icon">🟢</div>
+          <div class="concept-name">Iniciante</div>
+          <div class="concept-desc">Ler arquivo CSV de produtos e imprimir no console com um ItemWriter customizado.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--yellow)"></div>
+          <div class="concept-icon">🟡</div>
+          <div class="concept-name">Intermediário</div>
+          <div class="concept-desc">Migrar dados de uma tabela para outra, transformando campos e filtrando registros inválidos.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange)"></div>
+          <div class="concept-icon">🟠</div>
+          <div class="concept-name">Avançado</div>
+          <div class="concept-desc">Job com 3 Steps condicionais, skip de erros, listener com notificação e disparo via REST.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--red)"></div>
+          <div class="concept-icon">🔴</div>
+          <div class="concept-name">Desafio</div>
+          <div class="concept-desc">Partitioning com 4 threads processando 1 milhão de registros — compare o tempo com e sem paralelismo.</div>
+        </div>
+      </div>
+
+      <h3>Analogias que funcionam bem em aula</h3>
+      <ul>
+        <li><strong>Job = Receita de bolo</strong> — um processo completo com etapas definidas</li>
+        <li><strong>Step = Uma etapa da receita</strong> — "preparar massa", "assar", "decorar"</li>
+        <li><strong>Chunk = Uma fornada</strong> — você não assa um bolinho por vez, faz 10 de uma vez</li>
+        <li><strong>Reader/Processor/Writer = Esteira de fábrica</strong> — pega a peça bruta, transforma, embala</li>
+        <li><strong>Skip = Controle de qualidade</strong> — peça defeituosa vai para o descarte, linha não para</li>
+        <li><strong>JobRepository = Diário de bordo</strong> — registra tudo que aconteceu em cada viagem</li>
+      </ul>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">✅ Dica pedagógica número 1</div>
+        Mostre as <strong>tabelas BATCH_JOB_EXECUTION e BATCH_STEP_EXECUTION</strong> no console do H2 logo na aula 2. Ver os dados reais persistidos impressiona os alunos e torna o conceito de "gerenciamento de estado" muito concreto.
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📚 Recursos recomendados</div>
+        <ul style="margin-top:0.3rem">
+          <li><strong>Documentação oficial:</strong> docs.spring.io/spring-batch</li>
+          <li><strong>Repositório de exemplos:</strong> github.com/spring-projects/spring-batch/tree/main/spring-batch-samples</li>
+          <li><strong>Spring Initializr:</strong> start.spring.io — selecione "Spring Batch" + "H2" + "Spring Data JPA"</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-key">
+        <div class="callout-title">🎯 Os 3 erros mais comuns dos iniciantes</div>
+        <ol style="margin-top:0.3rem">
+          <li>Usar os mesmos JobParameters e ficar confuso por que o Job não roda de novo</li>
+          <li>Injetar beans com escopo errado dentro de um Step (use <code>@StepScope</code> quando necessário)</li>
+          <li>Não configurar um DataSource real para o JobRepository em produção — H2 in-memory some ao reiniciar!</li>
+        </ol>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-question">🧠 Por que é importante usar @StepScope em alguns Beans do Spring Batch?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false)">A) Para que o bean seja criado apenas uma vez na aplicação</button>
+          <button class="quiz-opt" onclick="answer(this, true)">B) Para que o bean seja criado uma nova instância a cada execução do Step, permitindo injeção de JobParameters</button>
+          <button class="quiz-opt" onclick="answer(this, false)">C) Para melhorar a performance do processamento</button>
+          <button class="quiz-opt" onclick="answer(this, false)">D) É obrigatório em todos os beans do Spring Batch</button>
+        </div>
+        <div class="quiz-feedback ok">✓ Correto! @StepScope cria uma nova instância por execução de Step, o que é essencial quando o bean precisa acessar JobParameters ou StepExecutionContext — que só existem em tempo de execução.</div>
+        <div class="quiz-feedback err">✗ Na verdade, @StepScope garante que uma nova instância seja criada para cada execução do Step. Isso é fundamental para beans que precisam de JobParameters dinamicamente, pois esses parâmetros só existem em runtime.</div>
+      </div>
+    `
+  },
+  {
+    id: "scheduler",
+    num: "08",
+    label: "Scheduler",
+    title: "Integração com Scheduler",
+    tag: "Agendamento",
+    tagColor: "#fb923c",
+    desc: "Spring @Scheduled, Quartz e boas práticas de agendamento de Jobs.",
+    content: `
+      <h3>Por que agendar um Job?</h3>
+      <p>Na prática, a maioria dos Jobs batch roda de forma <strong>automática e periódica</strong> — toda madrugada, a cada hora, toda segunda-feira. O Spring oferece duas abordagens principais: o simples <code>@Scheduled</code> nativo e o poderoso <strong>Quartz Scheduler</strong> para cenários mais sofisticados.</p>
+
+      <div class="flow-diagram">
+        <div class="flow-title">Quando usar cada abordagem</div>
+        <div class="flow-nodes">
+          <div class="flow-node" style="background:#fb923c20;color:var(--orange);border:1px solid #fb923c40">@Scheduled</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="background:#0b0f1480;color:var(--text2);border:1px solid var(--border);font-size:0.78rem">Jobs simples, cron fixo,<br>app com uma instância</div>
+        </div>
+        <div class="flow-nodes" style="margin-top:0.7rem">
+          <div class="flow-node" style="background:#a78bfa20;color:var(--purple);border:1px solid #a78bfa40">Quartz</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="background:#0b0f1480;color:var(--text2);border:1px solid var(--border);font-size:0.78rem">Cluster/múltiplas instâncias,<br>disparo dinâmico, persistência de triggers</div>
+        </div>
+      </div>
+
+      <h3>Opção 1 — @Scheduled (Spring nativo)</h3>
+      <p>A forma mais simples. Basta anotar um método com <code>@Scheduled</code> e habilitar o agendamento na aplicação:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">BatchApplication.java — habilitar scheduling</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@SpringBootApplication</span>
+<span class="ann">@EnableScheduling</span>     <span class="com">// ← habilita o @Scheduled na aplicação</span>
+<span class="kw">public class</span> <span class="cls">BatchApplication</span> {
+    <span class="kw">public static void</span> <span class="met">main</span>(<span class="typ">String</span>[] <span class="var">args</span>) {
+        <span class="cls">SpringApplication</span>.<span class="met">run</span>(<span class="cls">BatchApplication</span>.<span class="kw">class</span>, <span class="var">args</span>);
+    }
+}</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">BatchScheduler.java — agendando o Job</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">BatchScheduler</span> {
+
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">JobLauncher</span> <span class="var">jobLauncher</span>;
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">Job</span> <span class="var">importarClientesJob</span>;
+
+    <span class="com">// Executa todo dia às 02:00 da manhã</span>
+    <span class="ann">@Scheduled</span>(cron = <span class="str">"0 0 2 * * ?"</span>)
+    <span class="kw">public void</span> <span class="met">executarJobDiario</span>() <span class="kw">throws</span> <span class="cls">Exception</span> {
+
+        <span class="cls">JobParameters</span> <span class="var">params</span> = <span class="kw">new</span> <span class="cls">JobParametersBuilder</span>()
+            .<span class="met">addLong</span>(<span class="str">"executadoEm"</span>, <span class="cls">System</span>.<span class="met">currentTimeMillis</span>())
+            .<span class="met">toJobParameters</span>();
+
+        <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"⏰ Scheduler disparando Job em: {}"</span>, <span class="cls">LocalDateTime</span>.<span class="met">now</span>());
+        <span class="var">jobLauncher</span>.<span class="met">run</span>(<span class="var">importarClientesJob</span>, <span class="var">params</span>);
+    }
+
+    <span class="com">// Executa a cada 30 minutos</span>
+    <span class="ann">@Scheduled</span>(fixedDelay = <span class="num">1800000</span>)
+    <span class="kw">public void</span> <span class="met">executarACada30min</span>() <span class="kw">throws</span> <span class="cls">Exception</span> { <span class="com">/* ... */</span> }
+
+    <span class="com">// Executa 5 minutos após o término do anterior</span>
+    <span class="ann">@Scheduled</span>(fixedDelay = <span class="num">300000</span>, initialDelay = <span class="num">10000</span>)
+    <span class="kw">public void</span> <span class="met">executarComDelay</span>() <span class="kw">throws</span> <span class="cls">Exception</span> { <span class="com">/* ... */</span> }
+}</pre>
+      </div>
+
+      <h3>Referência rápida de expressões Cron</h3>
+      <table>
+        <tr><th>Expressão</th><th>Significado</th></tr>
+        <tr><td><code>0 0 2 * * ?</code></td><td>Todo dia às 02:00h</td></tr>
+        <tr><td><code>0 0 0 * * MON</code></td><td>Toda segunda-feira à meia-noite</td></tr>
+        <tr><td><code>0 */30 * * * ?</code></td><td>A cada 30 minutos</td></tr>
+        <tr><td><code>0 0 8-18 * * MON-FRI</code></td><td>A cada hora, das 8h às 18h, dias úteis</td></tr>
+        <tr><td><code>0 0 0 1 * ?</code></td><td>Primeiro dia de cada mês à meia-noite</td></tr>
+        <tr><td><code>0 0 0 L * ?</code></td><td>Último dia de cada mês</td></tr>
+      </table>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Cuidado com múltiplas instâncias</div>
+        Se sua aplicação roda em <strong>mais de um servidor/pod</strong> (Kubernetes, por exemplo), o <code>@Scheduled</code> vai disparar o Job em <strong>todas as instâncias simultaneamente</strong>. Para esse cenário, use o <strong>Quartz com JobStore em banco de dados</strong> ou um Lock distribuído (ShedLock).
+      </div>
+
+      <h3>Opção 2 — ShedLock (solução simples para cluster)</h3>
+      <p>Biblioteca leve que garante que apenas <strong>uma instância</strong> execute o Job por vez em ambientes distribuídos:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">XML</span>
+          <span class="code-title">pom.xml — dependência ShedLock</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">net.javacrumbs.shedlock</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">shedlock-spring</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">version</span><span class="var">&gt;</span><span class="str">5.10.0</span><span class="var">&lt;/</span><span class="cls">version</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span>
+<span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">net.javacrumbs.shedlock</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">shedlock-provider-jdbc-template</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">version</span><span class="var">&gt;</span><span class="str">5.10.0</span><span class="var">&lt;/</span><span class="cls">version</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">Scheduler com ShedLock — apenas 1 instância executa</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@SpringBootApplication</span>
+<span class="ann">@EnableScheduling</span>
+<span class="ann">@EnableSchedulerLock</span>(defaultLockAtMostFor = <span class="str">"PT10M"</span>)
+<span class="kw">public class</span> <span class="cls">BatchApplication</span> { <span class="com">/* ... */</span> }
+
+<span class="com">// ---- No Scheduler ----</span>
+<span class="ann">@Scheduled</span>(cron = <span class="str">"0 0 2 * * ?"</span>)
+<span class="ann">@SchedulerLock</span>(
+    name = <span class="str">"importarClientesJob_lock"</span>,
+    lockAtLeastFor = <span class="str">"PT1M"</span>,    <span class="com">// segura o lock por mínimo 1 min</span>
+    lockAtMostFor  = <span class="str">"PT10M"</span>   <span class="com">// libera automaticamente após 10 min</span>
+)
+<span class="kw">public void</span> <span class="met">executarJobDiario</span>() <span class="kw">throws</span> <span class="cls">Exception</span> {
+    <span class="com">// Só uma instância entra aqui por vez ✓</span>
+    <span class="var">jobLauncher</span>.<span class="met">run</span>(<span class="var">importarClientesJob</span>, <span class="met">buildParams</span>());
+}</pre>
+      </div>
+
+      <h3>Opção 3 — Quartz Scheduler (completo)</h3>
+      <p>Para cenários enterprise: triggers persistidas em BD, disparo dinâmico via código, histórico de execuções, clustering nativo:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">XML</span>
+          <span class="code-title">pom.xml — Quartz</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">org.springframework.boot</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">spring-boot-starter-quartz</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">QuartzJobLauncher.java — Job Quartz que dispara o Spring Batch Job</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="com">// 1. Crie um Quartz Job que delega para o Spring Batch Job</span>
+<span class="kw">public class</span> <span class="cls">ImportarClientesQuartzJob</span> <span class="kw">implements</span> <span class="cls">QuartzJobBean</span> {
+
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">JobLauncher</span> <span class="var">jobLauncher</span>;
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">Job</span> <span class="var">importarClientesJob</span>;
+
+    <span class="ann">@Override</span>
+    <span class="kw">protected void</span> <span class="met">executeInternal</span>(<span class="cls">JobExecutionContext</span> <span class="var">ctx</span>) {
+        <span class="kw">try</span> {
+            <span class="cls">JobParameters</span> <span class="var">params</span> = <span class="kw">new</span> <span class="cls">JobParametersBuilder</span>()
+                .<span class="met">addLong</span>(<span class="str">"ts"</span>, <span class="cls">System</span>.<span class="met">currentTimeMillis</span>())
+                .<span class="met">toJobParameters</span>();
+            <span class="var">jobLauncher</span>.<span class="met">run</span>(<span class="var">importarClientesJob</span>, <span class="var">params</span>);
+        } <span class="kw">catch</span> (<span class="cls">Exception</span> <span class="var">e</span>) {
+            <span class="cls">log</span>.<span class="met">error</span>(<span class="str">"Erro ao executar Job via Quartz"</span>, <span class="var">e</span>);
+        }
+    }
+}
+
+<span class="com">// 2. Registre o JobDetail e o Trigger</span>
+<span class="ann">@Configuration</span>
+<span class="kw">public class</span> <span class="cls">QuartzConfig</span> {
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">JobDetail</span> <span class="met">importarClientesJobDetail</span>() {
+        <span class="kw">return</span> <span class="cls">JobBuilder</span>.<span class="met">newJob</span>(<span class="cls">ImportarClientesQuartzJob</span>.<span class="kw">class</span>)
+            .<span class="met">withIdentity</span>(<span class="str">"importarClientes"</span>)
+            .<span class="met">storeDurably</span>()
+            .<span class="met">build</span>();
+    }
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">Trigger</span> <span class="met">importarClientesTrigger</span>(<span class="cls">JobDetail</span> <span class="var">jobDetail</span>) {
+        <span class="kw">return</span> <span class="cls">TriggerBuilder</span>.<span class="met">newTrigger</span>()
+            .<span class="met">forJob</span>(<span class="var">jobDetail</span>)
+            .<span class="met">withSchedule</span>(
+                <span class="cls">CronScheduleBuilder</span>.<span class="met">cronSchedule</span>(<span class="str">"0 0 2 * * ?"</span>)
+            )
+            .<span class="met">build</span>();
+    }
+}</pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-title">✅ Qual escolher?</div>
+        <ul style="margin-top:0.3rem">
+          <li><strong>App simples, 1 instância:</strong> use <code>@Scheduled</code> — zero configuração</li>
+          <li><strong>Cluster / múltiplos pods:</strong> use <code>@Scheduled + ShedLock</code> — simples e eficaz</li>
+          <li><strong>Enterprise / disparo dinâmico / histórico:</strong> use <code>Quartz</code></li>
+        </ul>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-question">🧠 Você tem 3 instâncias da app rodando em Kubernetes. Você usa @Scheduled sem nenhuma outra configuração. O que acontece às 02:00h?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false)">A) Apenas uma instância executa — o Kubernetes controla isso</button>
+          <button class="quiz-opt" onclick="answer(this, true)">B) As 3 instâncias disparam o Job simultaneamente, causando execuções duplicadas</button>
+          <button class="quiz-opt" onclick="answer(this, false)">C) O Spring Batch detecta duplicatas e cancela as extras automaticamente</button>
+          <button class="quiz-opt" onclick="answer(this, false)">D) Apenas a instância com mais memória executa</button>
+        </div>
+        <div class="quiz-feedback ok">✓ Exato! @Scheduled não tem consciência de cluster. Cada JVM agenda e dispara de forma independente. Use ShedLock ou Quartz para garantir execução única em ambientes distribuídos.</div>
+        <div class="quiz-feedback err">✗ Atenção! O @Scheduled roda em cada JVM independentemente — todas as 3 instâncias disparariam o Job. Para evitar isso, use ShedLock (simples) ou Quartz com JobStore persistido em banco.</div>
+      </div>
+    `
+  },
+  {
+    id: "rest-exercise",
+    num: "09",
+    label: "Exercício REST",
+    title: "Exercício: Chamada REST → JSON → Banco",
+    tag: "Exercício",
+    tagColor: "#22d3ee",
+    desc: "Consome uma API REST, lê o JSON de retorno e persiste os registros no banco de dados.",
+    content: `
+      <h3>O Cenário do Exercício</h3>
+      <p>Você precisa construir um Job que, a cada execução:</p>
+      <ol style="margin-bottom:1rem">
+        <li>Faz uma chamada HTTP GET para <code>https://jsonplaceholder.typicode.com/posts</code></li>
+        <li>Recebe um JSON com 100 posts</li>
+        <li>Processa cada post (limpa o título, valida campos)</li>
+        <li>Grava todos os posts válidos na tabela <code>POST</code> do banco</li>
+      </ol>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📡 API de exemplo (gratuita, sem autenticação)</div>
+        <code>GET https://jsonplaceholder.typicode.com/posts</code><br>
+        Retorna uma lista de 100 objetos com: <code>id, userId, title, body</code>
+      </div>
+
+      <div class="flow-diagram">
+        <div class="flow-title">Fluxo completo do Job</div>
+        <div class="flow-nodes">
+          <div class="flow-node" style="background:#22d3ee20;color:var(--cyan);border:1px solid #22d3ee40">Scheduler<br><span style="font-size:0.7rem;opacity:0.7">@Scheduled</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="background:#4ade8020;color:var(--green);border:1px solid #4ade8040">RestItemReader<br><span style="font-size:0.7rem;opacity:0.7">GET /posts → JSON</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="background:#fbbf2420;color:var(--yellow);border:1px solid #fbbf2440">PostProcessor<br><span style="font-size:0.7rem;opacity:0.7">valida + transforma</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="background:#fb923c20;color:var(--orange);border:1px solid #fb923c40">JdbcWriter<br><span style="font-size:0.7rem;opacity:0.7">INSERT no BD</span></div>
+        </div>
+      </div>
+
+      <h3>Passo 1 — Dependências</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">XML</span>
+          <span class="code-title">pom.xml — adicionar WebClient</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="com">&lt;!-- WebFlux para usar o WebClient (cliente HTTP reativo) --&gt;</span>
+<span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">org.springframework.boot</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">spring-boot-starter-webflux</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span>
+
+<span class="com">&lt;!-- Jackson já vem com spring-boot-starter-batch, mas confirme --&gt;</span>
+<span class="var">&lt;</span><span class="cls">dependency</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">groupId</span><span class="var">&gt;</span><span class="str">com.fasterxml.jackson.core</span><span class="var">&lt;/</span><span class="cls">groupId</span><span class="var">&gt;</span>
+    <span class="var">&lt;</span><span class="cls">artifactId</span><span class="var">&gt;</span><span class="str">jackson-databind</span><span class="var">&lt;/</span><span class="cls">artifactId</span><span class="var">&gt;</span>
+<span class="var">&lt;/</span><span class="cls">dependency</span><span class="var">&gt;</span></pre>
+      </div>
+
+      <h3>Passo 2 — O Model (Post)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">Post.java</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Entity</span>
+<span class="ann">@Table</span>(name = <span class="str">"post"</span>)
+<span class="ann">@Data</span>
+<span class="ann">@NoArgsConstructor</span>
+<span class="ann">@AllArgsConstructor</span>
+<span class="kw">public class</span> <span class="cls">Post</span> {
+
+    <span class="ann">@Id</span>
+    <span class="kw">private</span> <span class="typ">Long</span> <span class="var">id</span>;
+
+    <span class="ann">@Column</span>(name = <span class="str">"user_id"</span>)
+    <span class="kw">private</span> <span class="typ">Long</span> <span class="var">userId</span>;
+
+    <span class="ann">@Column</span>(length = <span class="num">500</span>)
+    <span class="kw">private</span> <span class="typ">String</span> <span class="var">title</span>;
+
+    <span class="ann">@Column</span>(columnDefinition = <span class="str">"TEXT"</span>)
+    <span class="kw">private</span> <span class="typ">String</span> <span class="var">body</span>;
+
+    <span class="kw">private</span> <span class="typ">String</span> <span class="var">status</span>;           <span class="com">// VALIDO | INVALIDO</span>
+
+    <span class="ann">@Column</span>(name = <span class="str">"importado_em"</span>)
+    <span class="kw">private</span> <span class="cls">LocalDateTime</span> <span class="var">importadoEm</span>;
+}</pre>
+      </div>
+
+      <h3>Passo 3 — O ItemReader customizado (chamada REST)</h3>
+      <p>Este é o coração do exercício. Criamos um <code>ItemReader</code> que chama a API REST, converte o JSON para lista e distribui um item por vez para o Spring Batch:</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">RestApiItemReader.java — Reader que consome REST</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Component</span>
+<span class="ann">@StepScope</span>   <span class="com">// nova instância por execução de Step</span>
+<span class="kw">public class</span> <span class="cls">RestApiItemReader</span> <span class="kw">implements</span> <span class="cls">ItemReader</span><span class="var">&lt;</span><span class="cls">Post</span><span class="var">&gt;</span> {
+
+    <span class="kw">private static final</span> <span class="typ">String</span> <span class="var">API_URL</span> =
+        <span class="str">"https://jsonplaceholder.typicode.com/posts"</span>;
+
+    <span class="kw">private final</span> <span class="cls">WebClient</span> <span class="var">webClient</span>;
+    <span class="kw">private</span> <span class="cls">List</span><span class="var">&lt;</span><span class="cls">Post</span><span class="var">&gt;</span> <span class="var">posts</span>;      <span class="com">// lista em memória</span>
+    <span class="kw">private int</span> <span class="var">indice</span> = <span class="num">0</span>;        <span class="com">// ponteiro de leitura</span>
+
+    <span class="kw">public</span> <span class="cls">RestApiItemReader</span>(<span class="cls">WebClient</span>.<span class="cls">Builder</span> <span class="var">builder</span>) {
+        <span class="kw">this</span>.<span class="var">webClient</span> = <span class="var">builder</span>.<span class="met">build</span>();
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">Post</span> <span class="met">read</span>() {
+
+        <span class="com">// Carrega a lista na PRIMEIRA chamada (lazy loading)</span>
+        <span class="kw">if</span> (<span class="var">posts</span> == <span class="kw">null</span>) {
+            <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"📡 Chamando API: {}"</span>, <span class="var">API_URL</span>);
+
+            <span class="var">posts</span> = <span class="var">webClient</span>
+                .<span class="met">get</span>()
+                .<span class="met">uri</span>(<span class="var">API_URL</span>)
+                .<span class="met">retrieve</span>()
+                .<span class="met">bodyToFlux</span>(<span class="cls">Post</span>.<span class="kw">class</span>)  <span class="com">// desserializa JSON → Post</span>
+                .<span class="met">collectList</span>()
+                .<span class="met">block</span>();               <span class="com">// bloqueia até receber tudo</span>
+
+            <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"✅ Recebidos {} posts da API"</span>, <span class="var">posts</span>.<span class="met">size</span>());
+        }
+
+        <span class="com">// Retorna null quando acabar a lista (sinaliza fim ao Spring Batch)</span>
+        <span class="kw">if</span> (<span class="var">indice</span> >= <span class="var">posts</span>.<span class="met">size</span>()) {
+            <span class="kw">return null</span>;
+        }
+
+        <span class="kw">return</span> <span class="var">posts</span>.<span class="met">get</span>(<span class="var">indice</span>++);
+    }
+}</pre>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Por que retornar null?</div>
+        O Spring Batch usa <code>null</code> como <strong>sinal de fim de leitura</strong>. Quando o <code>ItemReader.read()</code> retorna <code>null</code>, o Step entende que todos os dados foram lidos e encerra o processamento. Nunca retorne <code>null</code> no meio da lista!
+      </div>
+
+      <h3>Passo 4 — O Processor (validação e enriquecimento)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">PostProcessor.java</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">PostProcessor</span> <span class="kw">implements</span> <span class="cls">ItemProcessor</span><span class="var">&lt;</span><span class="cls">Post</span>, <span class="cls">Post</span><span class="var">&gt;</span> {
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">Post</span> <span class="met">process</span>(<span class="cls">Post</span> <span class="var">post</span>) {
+
+        <span class="com">// Valida: descarta posts sem título ou corpo</span>
+        <span class="kw">if</span> (<span class="cls">StringUtils</span>.<span class="met">isBlank</span>(<span class="var">post</span>.<span class="met">getTitle</span>())
+                || <span class="cls">StringUtils</span>.<span class="met">isBlank</span>(<span class="var">post</span>.<span class="met">getBody</span>())) {
+            <span class="cls">log</span>.<span class="met">warn</span>(<span class="str">"Post {} ignorado — campos obrigatórios vazios"</span>, <span class="var">post</span>.<span class="met">getId</span>());
+            <span class="kw">return null</span>;  <span class="com">// null = pula este item</span>
+        }
+
+        <span class="com">// Transforma: capitaliza o título e limita a 200 chars</span>
+        <span class="typ">String</span> <span class="var">tituloLimpo</span> = <span class="cls">WordUtils</span>.<span class="met">capitalize</span>(
+            <span class="cls">StringUtils</span>.<span class="met">abbreviate</span>(<span class="var">post</span>.<span class="met">getTitle</span>(), <span class="num">200</span>)
+        );
+        <span class="var">post</span>.<span class="met">setTitle</span>(<span class="var">tituloLimpo</span>);
+
+        <span class="com">// Enriquece com metadados</span>
+        <span class="var">post</span>.<span class="met">setStatus</span>(<span class="str">"VALIDO"</span>);
+        <span class="var">post</span>.<span class="met">setImportadoEm</span>(<span class="cls">LocalDateTime</span>.<span class="met">now</span>());
+
+        <span class="kw">return</span> <span class="var">post</span>;
+    }
+}</pre>
+      </div>
+
+      <h3>Passo 5 — O Writer (JDBC para melhor performance)</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">PostJobConfig.java — Writer JDBC</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Bean</span>
+<span class="kw">public</span> <span class="cls">JdbcBatchItemWriter</span><span class="var">&lt;</span><span class="cls">Post</span><span class="var">&gt;</span> <span class="met">postWriter</span>(<span class="cls">DataSource</span> <span class="var">ds</span>) {
+    <span class="kw">return new</span> <span class="cls">JdbcBatchItemWriterBuilder</span><span class="var">&lt;</span><span class="cls">Post</span><span class="var">&gt;</span>()
+        .<span class="met">dataSource</span>(<span class="var">ds</span>)
+        .<span class="met">sql</span>(<span class="str">"""
+            INSERT INTO post (id, user_id, title, body, status, importado_em)
+            VALUES (:id, :userId, :title, :body, :status, :importadoEm)
+            ON CONFLICT (id) DO UPDATE
+                SET title       = EXCLUDED.title,
+                    status      = EXCLUDED.status,
+                    importado_em = EXCLUDED.importado_em
+            """</span>)
+        .<span class="met">beanMapped</span>()   <span class="com">// mapeia campos do objeto para :parametros</span>
+        .<span class="met">build</span>();
+}</pre>
+      </div>
+
+      <h3>Passo 6 — Montando o Job completo com Scheduler</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Java</span>
+          <span class="code-title">PostJobConfig.java — Job + Step + Scheduler integrado</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">@Configuration</span>
+<span class="ann">@EnableScheduling</span>
+<span class="kw">public class</span> <span class="cls">PostJobConfig</span> {
+
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">JobLauncher</span>     <span class="var">jobLauncher</span>;
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">RestApiItemReader</span> <span class="var">postReader</span>;
+    <span class="ann">@Autowired</span> <span class="kw">private</span> <span class="cls">PostProcessor</span>     <span class="var">postProcessor</span>;
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">Step</span> <span class="met">importarPostsStep</span>(
+            <span class="cls">JobRepository</span> <span class="var">repo</span>,
+            <span class="cls">PlatformTransactionManager</span> <span class="var">txm</span>,
+            <span class="cls">JdbcBatchItemWriter</span><span class="var">&lt;</span><span class="cls">Post</span><span class="var">&gt;</span> <span class="var">writer</span>) {
+
+        <span class="kw">return new</span> <span class="cls">StepBuilder</span>(<span class="str">"importarPostsStep"</span>, <span class="var">repo</span>)
+            .<span class="var">&lt;</span><span class="cls">Post</span>, <span class="cls">Post</span><span class="var">&gt;</span><span class="met">chunk</span>(<span class="num">10</span>, <span class="var">txm</span>)   <span class="com">// commit a cada 10 posts</span>
+            .<span class="met">reader</span>(<span class="var">postReader</span>)
+            .<span class="met">processor</span>(<span class="var">postProcessor</span>)
+            .<span class="met">writer</span>(<span class="var">writer</span>)
+            .<span class="met">faultTolerant</span>()
+            .<span class="met">skip</span>(<span class="cls">Exception</span>.<span class="kw">class</span>).<span class="met">skipLimit</span>(<span class="num">5</span>)   <span class="com">// tolera até 5 erros</span>
+            .<span class="met">build</span>();
+    }
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">Job</span> <span class="met">importarPostsJob</span>(<span class="cls">JobRepository</span> <span class="var">repo</span>, <span class="cls">Step</span> <span class="var">importarPostsStep</span>) {
+        <span class="kw">return new</span> <span class="cls">JobBuilder</span>(<span class="str">"importarPostsJob"</span>, <span class="var">repo</span>)
+            .<span class="met">listener</span>(<span class="kw">new</span> <span class="cls">JobExecutionListener</span>() {
+                <span class="kw">public void</span> <span class="met">afterJob</span>(<span class="cls">JobExecution</span> <span class="var">je</span>) {
+                    <span class="var">je</span>.<span class="met">getStepExecutions</span>().<span class="met">forEach</span>(<span class="var">s</span> ->
+                        <span class="cls">log</span>.<span class="met">info</span>(<span class="str">"📊 Lidos: {} | Escritos: {} | Pulados: {}"</span>,
+                            <span class="var">s</span>.<span class="met">getReadCount</span>(), <span class="var">s</span>.<span class="met">getWriteCount</span>(), <span class="var">s</span>.<span class="met">getSkipCount</span>()));
+                }
+            })
+            .<span class="met">start</span>(<span class="var">importarPostsStep</span>)
+            .<span class="met">build</span>();
+    }
+
+    <span class="com">// ✅ Executa automaticamente a cada hora</span>
+    <span class="ann">@Scheduled</span>(cron = <span class="str">"0 0 * * * ?"</span>)
+    <span class="kw">public void</span> <span class="met">agendarImportacao</span>() <span class="kw">throws</span> <span class="cls">Exception</span> {
+        <span class="cls">JobParameters</span> <span class="var">params</span> = <span class="kw">new</span> <span class="cls">JobParametersBuilder</span>()
+            .<span class="met">addLong</span>(<span class="str">"ts"</span>, <span class="cls">System</span>.<span class="met">currentTimeMillis</span>())
+            .<span class="met">toJobParameters</span>();
+        <span class="var">jobLauncher</span>.<span class="met">run</span>(<span class="met">importarPostsJob</span>(<span class="kw">null</span>, <span class="kw">null</span>), <span class="var">params</span>);
+    }
+}</pre>
+      </div>
+
+      <h3>Passo 7 — Script SQL da tabela</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">SQL</span>
+          <span class="code-title">schema.sql — criação da tabela POST</span>
+          <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+        </div>
+        <pre><span class="ann">CREATE TABLE IF NOT EXISTS</span> <span class="cls">post</span> (
+    <span class="var">id</span>           <span class="typ">BIGINT</span>       <span class="kw">PRIMARY KEY</span>,
+    <span class="var">user_id</span>      <span class="typ">BIGINT</span>       <span class="kw">NOT NULL</span>,
+    <span class="var">title</span>        <span class="typ">VARCHAR</span>(<span class="num">500</span>) <span class="kw">NOT NULL</span>,
+    <span class="var">body</span>         <span class="typ">TEXT</span>,
+    <span class="var">status</span>       <span class="typ">VARCHAR</span>(<span class="num">20</span>)  <span class="kw">DEFAULT</span> <span class="str">'VALIDO'</span>,
+    <span class="var">importado_em</span> <span class="typ">TIMESTAMP</span>    <span class="kw">DEFAULT</span> <span class="ann">CURRENT_TIMESTAMP</span>
+);</pre>
+      </div>
+
+      <h3>Resultado esperado no log</h3>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">LOG</span>
+          <span class="code-title">Saída esperada no console</span>
+        </div>
+        <pre><span class="com">⏰ Scheduler disparando Job em: 2024-01-15T02:00:00</span>
+<span class="str">📡 Chamando API: https://jsonplaceholder.typicode.com/posts</span>
+<span class="str">✅ Recebidos 100 posts da API</span>
+<span class="var">o.s.b.c.l.s.TaskletStep  : Executing step: [importarPostsStep]</span>
+<span class="var">o.s.b.c.l.s.TaskletStep  : Step: [importarPostsStep] executed in 1s243ms</span>
+<span class="str">📊 Lidos: 100 | Escritos: 98 | Pulados: 2</span>
+<span class="green">o.s.b.c.j.SimpleStepHandler : Step [importarPostsStep] COMPLETED</span></pre>
+      </div>
+
+      <h3>Desafios extras para os alunos</h3>
+      <div class="concept-grid">
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--blue)"></div>
+          <div class="concept-icon">🔵</div>
+          <div class="concept-name">Desafio 1</div>
+          <div class="concept-desc">Adicionar paginação: a API suporta <code>?_page=1&_limit=10</code>. Faça o Reader paginar e buscar todos os resultados.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--purple)"></div>
+          <div class="concept-icon">🟣</div>
+          <div class="concept-name">Desafio 2</div>
+          <div class="concept-desc">Adicionar retry: se a API retornar erro 5xx, tente novamente até 3 vezes com backoff de 2 segundos.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange)"></div>
+          <div class="concept-icon">🟠</div>
+          <div class="concept-name">Desafio 3</div>
+          <div class="concept-desc">Segundo Step: após importar, executar um Step que gera um relatório CSV com a contagem de posts por userId.</div>
+        </div>
+        <div class="concept-card">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--red)"></div>
+          <div class="concept-icon">🔴</div>
+          <div class="concept-name">Desafio 4</div>
+          <div class="concept-desc">Agendar com ShedLock: garantir que em ambiente com 2 instâncias, apenas uma importa por vez.</div>
+        </div>
+      </div>
+
+      <div class="callout callout-key">
+        <div class="callout-title">🎓 Pontos de aprendizado deste exercício</div>
+        <ul style="margin-top:0.3rem">
+          <li><strong>ItemReader customizado</strong> — não precisa ser arquivo ou BD, pode ser qualquer fonte</li>
+          <li><strong>Lazy loading no Reader</strong> — a API é chamada uma vez, os itens são entregues um a um</li>
+          <li><strong>null como sinal de fim</strong> — convenção fundamental do Spring Batch</li>
+          <li><strong>@StepScope</strong> — garante estado limpo (indice = 0) em cada execução do Step</li>
+          <li><strong>ON CONFLICT no SQL</strong> — idempotência: re-executar o Job não duplica dados</li>
+        </ul>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-question">🧠 No RestApiItemReader, por que carregamos todos os posts na primeira chamada ao read() em vez de chamar a API a cada item?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false)">A) Porque o WebClient não suporta chamadas múltiplas</button>
+          <button class="quiz-opt" onclick="answer(this, false)">B) Para economizar memória — carregar um por vez usa menos RAM</button>
+          <button class="quiz-opt" onclick="answer(this, true)">C) Para evitar centenas de chamadas HTTP desnecessárias — a API retorna tudo de uma vez, então carregamos uma vez e iteramos localmente</button>
+          <button class="quiz-opt" onclick="answer(this, false)">D) O Spring Batch exige que todos os dados estejam em memória antes de processar</button>
+        </div>
+        <div class="quiz-feedback ok">✓ Exato! Fazer 100 chamadas HTTP separadas seria lento, ineficiente e sobrecarregaria a API externa. Buscamos tudo de uma vez e usamos um índice para entregar um item por vez ao Spring Batch — simulando o comportamento de um cursor.</div>
+        <div class="quiz-feedback err">✗ A razão é eficiência: se a API retorna uma lista completa, fazer uma chamada por item seria 100x mais lento e desperdiçaria recursos. Carregamos tudo de uma vez e usamos um índice interno para simular a leitura item a item que o Spring Batch espera.</div>
+      </div>
+    `
+  }
+];
+
+// State
+let currentModule = 0;
+let completed = new Set();
+
+function renderNav() {
+  const nav = document.getElementById('navMenu');
+  nav.innerHTML = modules.map((m, i) => `
+    <div class="nav-section">
+      <button class="nav-item ${i === currentModule ? 'active' : ''} ${completed.has(i) ? 'done' : ''}"
+        onclick="goTo(${i})">
+        <span class="check">${completed.has(i) ? '✓' : ''}</span>
+        <span class="num">${m.num}</span>
+        <span>${m.label}</span>
+      </button>
+    </div>
+  `).join('');
+}
+
+function renderModule() {
+  const m = modules[currentModule];
+  const content = document.getElementById('mainContent');
+  content.innerHTML = `
+    <div class="module active">
+      <div class="module-header">
+        <span class="module-tag" style="background:${m.tagColor}20;color:${m.tagColor};border:1px solid ${m.tagColor}30">${m.tag}</span>
+        <h2>${m.title}</h2>
+        <p>${m.desc}</p>
+      </div>
+      ${m.content}
+      <div class="nav-buttons">
+        <button class="btn btn-ghost" onclick="goTo(${currentModule - 1})" ${currentModule === 0 ? 'disabled style="opacity:0.3"' : ''}>
+          ← Anterior
+        </button>
+        <button class="btn btn-mark" onclick="markDone(${currentModule})">
+          ${completed.has(currentModule) ? '✓ Concluído' : 'Marcar como Concluído'}
+        </button>
+        ${currentModule < modules.length - 1
+          ? `<button class="btn btn-primary" onclick="goTo(${currentModule + 1})">Próximo →</button>`
+          : `<button class="btn btn-primary" style="background:linear-gradient(135deg,#4ade80,#22c55e)" onclick="alert('🎉 Parabéns! Você concluiu todo o guia de Spring Batch!')">🎉 Finalizar!</button>`
+        }
+      </div>
+    </div>
+  `;
+  updateProgress();
+}
+
+function goTo(i) {
+  if (i < 0 || i >= modules.length) return;
+  currentModule = i;
+  renderNav();
+  renderModule();
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
+function markDone(i) {
+  completed.add(i);
+  renderNav();
+  renderModule();
+}
+
+function updateProgress() {
+  const pct = (completed.size / modules.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${completed.size} / ${modules.length} módulos`;
+}
+
+function answer(btn, correct) {
+  const box = btn.closest('.quiz-box');
+  box.querySelectorAll('.quiz-opt').forEach(b => b.classList.add('disabled'));
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  const feedbacks = box.querySelectorAll('.quiz-feedback');
+  feedbacks[correct ? 0 : 1].classList.add('show');
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copiado!';
+    setTimeout(() => btn.textContent = 'copiar', 2000);
+  });
+}
+
+// Init
+renderNav();
+renderModule();
+</script>
+</body>
+</html>
