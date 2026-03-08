@@ -12,15 +12,17 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-@StepScope   // nova instância por execução de Step
+@StepScope // nova instância por execução de Step
 public class PostReaderFromApi implements ItemReader<Post> {
 
-    private static final String API_URL =
-        "https://jsonplaceholder.typicode.com/posts";
+    private static final String API_URL = "https://jsonplaceholder.typicode.com/posts";
 
     private final WebClient webClient;
-    private List<Post> posts;      // lista em memória
-    private int indice = 0;        // ponteiro de leitura
+    private List<Post> posts; // lista em memória da página atual
+    private int indice = 0; // ponteiro de leitura na página atual
+    private int page = 1; // página atual da API
+    private final int limit = 10; // limite de itens por página
+    private boolean exhausted = false; // flag para indicar fim dos registros
 
     public PostReaderFromApi(WebClient.Builder builder) {
         this.webClient = builder.build();
@@ -29,24 +31,33 @@ public class PostReaderFromApi implements ItemReader<Post> {
     @Override
     public Post read() {
 
-        // Carrega a lista na PRIMEIRA chamada (lazy loading)
-        if (posts == null) {
-            log.info("📡 Chamando API: {}", API_URL);
-
-            posts = webClient
-                .get()
-                .uri(API_URL)
-                .retrieve()
-                .bodyToFlux(Post.class)  // desserializa JSON → Post
-                .collectList()
-                .block();               // bloqueia até receber tudo
-
-            log.info("✅ Recebidos {} posts da API", posts.size());
+        if (exhausted) {
+            return null;
         }
 
-        // Retorna null quando acabar a lista (sinaliza fim ao Spring Batch)
-        if (indice >= posts.size()) {
-            return null;
+        // Carrega a lista se for a PRIMEIRA chamada ou se terminou a página atual
+        if (posts == null || indice >= posts.size()) {
+            log.info("📡 Chamando API: {}?_page={}&_limit={}", API_URL, page, limit);
+
+            posts = webClient
+                    .get()
+                    .uri(API_URL + "?_page={page}&_limit={limit}", page, limit)
+                    .retrieve()
+                    .bodyToFlux(Post.class) // desserializa JSON → Post
+                    .collectList()
+                    .block(); // bloqueia até receber tudo
+
+            log.info("✅ Recebidos {} posts da API (Página {})", posts != null ? posts.size() : 0, page);
+
+            // Verifica se a API retornou uma lista vazia, indicando o fim dos registros
+            if (posts == null || posts.isEmpty()) {
+                exhausted = true;
+                return null;
+            }
+
+            // Prepara para ler a nova página
+            indice = 0;
+            page++;
         }
 
         return posts.get(indice++);
