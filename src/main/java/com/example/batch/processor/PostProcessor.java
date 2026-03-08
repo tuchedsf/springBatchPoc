@@ -34,7 +34,6 @@ public class PostProcessor implements ItemProcessor<Post, Post> {
         // Enriquece com metadados
         post.setStatus("VALIDO");
         post.setImportadoEm(LocalDateTime.now());
-        log.info("Post id {} ignorado", post.getId());
         return post;
     }
 }
