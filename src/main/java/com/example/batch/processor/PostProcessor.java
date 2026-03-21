@@ -18,17 +18,19 @@ public class PostProcessor implements ItemProcessor<Post, Post> {
     @Override
     public Post process(Post post) {
 
-        // Valida: descarta posts sem título ou corpo
+        // Valida: se post estiver sem título ou corpo, salva como INVALIDO em vez de
+        // descartar
         if (StringUtils.isBlank(post.getTitle())
                 || StringUtils.isBlank(post.getBody())) {
-            log.warn("Post {} ignorado — campos obrigatórios vazios", post.getId());
-            return null;  // null = pula este item
+            log.warn("Post {} importado com dados faltando (inválido)", post.getId());
+            post.setStatus("INVALIDO");
+            post.setImportadoEm(LocalDateTime.now());
+            return post;
         }
 
         // Transforma: capitaliza o título e limita a 200 chars
         String tituloLimpo = WordUtils.capitalize(
-            StringUtils.abbreviate(post.getTitle(), 200)
-        );
+                StringUtils.abbreviate(post.getTitle(), 200));
         post.setTitle(tituloLimpo);
 
         // Enriquece com metadados

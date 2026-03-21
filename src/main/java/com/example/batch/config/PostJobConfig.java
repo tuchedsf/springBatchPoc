@@ -12,6 +12,7 @@ import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.item.database.JdbcBatchItemWriter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -21,6 +22,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import com.example.batch.model.Post;
 import com.example.batch.processor.PostProcessor;
 import com.example.batch.reader.PostReaderFromApi;
+import com.example.batch.writer.PostEstatisticaWriter;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -34,13 +37,15 @@ public class PostJobConfig {
     private PostReaderFromApi postReader;
     @Autowired
     private PostProcessor postProcessor;
+    @Autowired
+    private ApplicationContext applicationContext;
 
     @Bean
     public Step importarPostsStep(
             JobRepository repo,
             PlatformTransactionManager txm,
             JdbcBatchItemWriter<Post> writer) {
-
+            System.out.println("processando processando");
         return new StepBuilder("importarPostsStep", repo)
                 .<Post, Post>chunk(10, txm) // commit a cada 10 posts
                 .reader(postReader)
@@ -52,15 +57,24 @@ public class PostJobConfig {
     }
 
     @Bean
-    public Job importarPostsJob(JobRepository repo, Step importarPostsStep) {
+    public Step gerarEstatisticasStep(JobRepository repo, PlatformTransactionManager txm,
+            PostEstatisticaWriter postEstatisticaWriter) {
+        return new StepBuilder("gerarEstatisticasStep", repo)
+                .tasklet(postEstatisticaWriter, txm)
+                .build();
+    }
+
+    @Bean
+    public Job importarPostsJob(JobRepository repo, Step importarPostsStep, Step gerarEstatisticasStep) {
         return new JobBuilder("importarPostsJob", repo)
                 .listener(new JobExecutionListener() {
                     public void afterJob(JobExecution je) {
-                        je.getStepExecutions().forEach(s -> log.info("📊 Lidos: {} | Escritos: {} | Pulados: {}",
-                                s.getReadCount(), s.getWriteCount(), s.getSkipCount()));
+                        je.getStepExecutions().forEach(s -> log.info("📊 [{}] Lidos: {} | Escritos: {} | Pulados: {}",
+                                s.getStepName(), s.getReadCount(), s.getWriteCount(), s.getSkipCount()));
                     }
                 })
                 .start(importarPostsStep)
+                .next(gerarEstatisticasStep)
                 .build();
     }
 
@@ -71,6 +85,6 @@ public class PostJobConfig {
         JobParameters params = new JobParametersBuilder()
                 .addLong("ts", System.currentTimeMillis())
                 .toJobParameters();
-        jobLauncher.run(importarPostsJob(null, null), params);
+        jobLauncher.run(applicationContext.getBean("importarPostsJob", Job.class), params);
     }
 }
